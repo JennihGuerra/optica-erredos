@@ -208,21 +208,14 @@ const detailHref = `/productos/${product.slug}`;
     font-weight: var(--font-semibold);
   }
 
-  /* "Ver producto" y "Consultar" en todos los dispositivos: apilados a todo el ancho en móvil
-     y lado a lado cuando la tarjeta es lo bastante ancha (si no caben, bajan a otra línea). */
+  /* "Ver producto" y "Consultar" lado a lado cuando caben; si la tarjeta es angosta (2 columnas en
+     móvil, texto ampliado) se apilan en vez de apretarse. */
   .product-card__actions {
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
     gap: var(--space-2);
     margin-top: auto;
     padding-top: var(--space-2);
-  }
-
-  @media (min-width: 48em) {
-    .product-card__actions {
-      flex-direction: row;
-      flex-wrap: wrap;
-    }
   }
 
   .product-card__btn {
