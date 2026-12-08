@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import logo from '../../assets/logo-blanco.png';
 import Icon from '../ui/Icon.astro';
+import SocialLinks from '../ui/SocialLinks.astro';
 import { mainNav } from '../../config/navigation';
 import { site } from '../../config/site';
 
@@ -15,6 +16,7 @@ const year = new Date().getFullYear();
         <Image src={logo} alt="" width={140} densities={[1, 2]} />
       </a>
       <p>Anteojos ópticos, anteojos de sol y atención óptica en {site.city}.</p>
+      <SocialLinks />
     </div>
 
     <nav aria-label="Navegación del pie de página">

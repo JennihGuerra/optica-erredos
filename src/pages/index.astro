@@ -35,7 +35,6 @@ const servicePhotos: Record<string, { src: ImageMetadata; alt: string; position:
 
 // Banner principal: carrusel de tres entradas.
 const slides: {
-  kicker?: string;
   title: string;
   titleLogo?: boolean;
   titleLines?: string[];
@@ -66,7 +65,6 @@ const slides: {
     background: heroProductos,
   },
   {
-    kicker: 'Atención visual',
     title: 'Tu salud visual es importante.',
     text: 'Conoce nuestra atención visual y recibe orientación de nuestra tecnóloga.',
     actions: [{ label: 'Agenda tu hora', href: '/servicios#agendar-hora' }],
@@ -79,7 +77,6 @@ const slides: {
     backgroundPosition: '62% 18%',
   },
   {
-    kicker: 'Convenios y operativos',
     title: 'Soluciones ópticas para tu organización.',
     text: 'Acercamos alternativas ópticas a empresas, sindicatos e instituciones.',
     actions: [{ label: 'Conocer convenios', href: '/empresas' }],
@@ -91,6 +88,9 @@ const slides: {
 ];
 
 // PROVISIONAL: beneficios de ejemplo. No agregar garantías ni descuentos sin confirmación.
+const atencionVisual = services.find((s) => s.slug === 'atencion-visual');
+const otherServices = services.filter((s) => s.slug !== 'atencion-visual');
+
 const benefits: { title: string; description: string; icon: IconName }[] = [
   {
     title: 'Atención y asesoría personalizada',
@@ -172,7 +172,6 @@ const categories = [
               )}
               <div class="container hero__inner">
                 <div class="hero__content">
-                  {slide.kicker && <p class="hero__kicker">{slide.kicker}</p>}
                   <Heading class="hero__title">
                     {slide.titleLines ? (
                       slide.titleLines.map((line) => <span class="hero__line">{line}</span>)
@@ -224,7 +223,7 @@ const categories = [
               type="button"
               class="hero__dot"
               data-dot
-              aria-label={`Diapositiva ${index + 1} de ${slides.length}: ${slide.kicker ?? 'Productos'}`}
+              aria-label={`Diapositiva ${index + 1} de ${slides.length}: ${slide.titleLines ? 'Productos' : slide.title}`}
               aria-current={index === 0 ? 'true' : undefined}
             />
           ))
@@ -250,6 +249,49 @@ const categories = [
         <p class="same-day__text">Trae tu receta durante la mañana y consulta por la entrega el mismo día.</p>
       </div>
       <p class="same-day__note">Aplica a tratamientos estándar. Lentes bifocales y con adelgazado pueden requerir más tiempo.</p>
+    </div>
+  </section>
+
+  <!-- 3. Promoción + Atención visual (la promoción se asocia al servicio) -->
+  <section class="container section offer-section" aria-labelledby="promos-title">
+    <h2 id="promos-title" class="visually-hidden">Promociones y ofertas</h2>
+    <div class="offer">
+      <div class="promo">
+        <Image class="promo__photo" src={promocion} alt="Afiche promocional" widths={[640, 1024]} sizes="(min-width: 64em) 720px, 100vw" loading="lazy" />
+        <a
+          class="btn promo__cta"
+          href={whatsappUrl(whatsappMessages.promotion(promotionImageLink()))}
+          target="_blank"
+          rel="noopener"
+        >
+          Solicitar promoción<span class="visually-hidden"> por WhatsApp (se abre en una pestaña nueva)</span>
+        </a>
+      </div>
+      {
+        atencionVisual && (
+          <ul role="list" class="services offer__service">
+            <li>
+              <div class="services__media">
+                <Image
+                  src={servicePhotos[atencionVisual.slug].src}
+                  alt={servicePhotos[atencionVisual.slug].alt}
+                  widths={[360, 560, 800]}
+                  sizes="(min-width: 64em) 40vw, 100vw"
+                  style={`object-position: ${servicePhotos[atencionVisual.slug].position}`}
+                />
+              </div>
+              <div class="services__body">
+                <h3>{atencionVisual.name}</h3>
+                <p>{atencionVisual.description}</p>
+                {atencionVisual.pricing && <ServicePrice {...atencionVisual.pricing} />}
+                <a class="btn btn--primary services__action" href="/servicios#agendar-hora">
+                  <span>Agenda tu hora</span>
+                </a>
+              </div>
+            </li>
+          </ul>
+        )
+      }
     </div>
   </section>
 
@@ -337,33 +379,16 @@ const categories = [
     </ul>
   </section>
 
-  <!-- 7. Promociones -->
-  <section class="container section" aria-labelledby="promos-title">
-    <h2 id="promos-title" class="visually-hidden">Promociones y ofertas</h2>
-    <div class="promo">
-      <Image class="promo__photo" src={promocion} alt="Afiche promocional" widths={[640, 1024]} sizes="(min-width: 75em) 1200px, 100vw" loading="lazy" />
-      <a
-        class="btn promo__cta"
-        href={whatsappUrl(whatsappMessages.promotion(promotionImageLink()))}
-        target="_blank"
-        rel="noopener"
-      >
-        Solicitar promoción<span class="visually-hidden"> por WhatsApp (se abre en una pestaña nueva)</span>
-        <Icon name="arrow_forward" />
-      </a>
-    </div>
-  </section>
-
   <!-- 8. Servicios -->
   <section class="container section" aria-labelledby="servicios-title">
     <SectionHeader
       id="servicios-title"
       title="Nuestros servicios"
-      description="Atención visual y reparación de anteojos en Puerto Montt."
+      description="Reparación y ajuste de anteojos en Puerto Montt."
     />
-    <ul role="list" class="services">
+    <ul role="list" class={`services${otherServices.length === 1 ? ' services--solo' : ''}`}>
       {
-        services.map((service) => {
+        otherServices.map((service) => {
           const photo = servicePhotos[service.slug];
           return (
             <li>
@@ -382,7 +407,6 @@ const categories = [
                 {service.pricing && <ServicePrice {...service.pricing} />}
                 {service.slug === 'atencion-visual' ? (
                   <a class="btn btn--primary services__action" href="/servicios#agendar-hora">
-                    <Icon name="event_available" />
                     <span>Agenda tu hora</span>
                   </a>
                 ) : (
@@ -392,7 +416,6 @@ const categories = [
                     target="_blank"
                     rel="noopener"
                   >
-                    <Icon name="chat" />
                     <span>
                       {service.cta}
                       <span class="visually-hidden"> por WhatsApp (se abre en una pestaña nueva)</span>
@@ -603,12 +626,6 @@ const categories = [
     padding-bottom: var(--space-4);
   }
 
-  .hero__kicker {
-    margin-bottom: var(--space-2);
-    color: var(--color-primary);
-    font-weight: var(--font-semibold);
-  }
-
   /* El título se ve igual en las tres diapositivas, sea h1 o h2. */
   .hero__title {
     /* Con tope según el ancho: en pantallas angostas con texto ampliado no se parten las palabras. */
@@ -655,6 +672,19 @@ const categories = [
     font-size: var(--text-sm);
   }
 
+  /* Móvil: botones apilados a todo el ancho; el texto de cada uno queda en una sola línea. */
+  @media (max-width: 47.99em) {
+    .hero__actions {
+      flex-direction: column;
+    }
+
+    .hero__actions .btn {
+      flex: none;
+      width: 100%;
+      font-size: var(--text-base);
+    }
+  }
+
   /* Letra pequeña (valor de la atención): legible, discreta y sin competir con los botones. */
   .hero__fine {
     max-width: 38ch;
@@ -684,11 +714,12 @@ const categories = [
     color: var(--color-on-primary);
   }
 
+  /* Tope de 52 px: con el texto al 150 % la fila de controles sigue cabiendo en 320 px. */
   .hero__control {
     display: grid;
     place-items: center;
-    width: var(--touch-target);
-    height: var(--touch-target);
+    width: min(var(--touch-target), 52px);
+    height: min(var(--touch-target), 52px);
     padding: 0;
     border: 0;
     border-radius: var(--radius-pill);
@@ -715,12 +746,13 @@ const categories = [
     align-items: center;
   }
 
-  /* Botón de 32 px con el punto al centro (área táctil suficiente, WCAG 2.5.8). */
+  /* Área táctil de 44 px de alto por 30 px de ancho (WCAG 2.5.8 pide 24 px) con el punto al
+     centro; así los tres puntos y los botones caben en una fila en 320 px, incluso con texto ampliado. */
   .hero__dot {
     display: grid;
     place-items: center;
-    width: 32px;
-    height: 32px;
+    width: 30px;
+    height: 44px;
     padding: 0;
     border: 0;
     border-radius: var(--radius-pill);
@@ -1076,6 +1108,97 @@ const categories = [
     }
   }
 
+
+  /* --- Promoción + Atención visual -------------------------------------- */
+
+  .offer {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .offer-section {
+    padding-top: var(--space-6);
+  }
+
+  @media (min-width: 48em) {
+    .offer-section {
+      padding-top: var(--space-7);
+    }
+  }
+
+  @media (min-width: 64em) {
+    .offer {
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      align-items: stretch;
+    }
+
+    /* La card ocupa el alto del afiche: la foto absorbe la diferencia. */
+    .offer__service.services li {
+      height: 100%;
+      grid-template-rows: 1fr auto;
+    }
+
+    .offer .promo {
+      align-self: start;
+    }
+
+    /* La foto no aporta alto propio: se ajusta al espacio que deja el afiche. */
+    .offer__service .services__media {
+      position: relative;
+      aspect-ratio: auto;
+      min-height: 7rem;
+    }
+
+    .offer__service .services__media :global(img) {
+      position: absolute;
+      inset: 0;
+    }
+
+    .offer__service .services__body {
+      gap: var(--space-2);
+      padding: var(--space-3) var(--space-4) var(--space-4);
+    }
+
+    .offer__service .services__body > p {
+      display: none;
+    }
+  }
+
+  /* Tablet: la card de Atención visual va horizontal bajo el afiche. */
+  @media (min-width: 48em) and (max-width: 63.99em) {
+    .offer__service.services li {
+      grid-template-columns: 1fr 1.2fr;
+      grid-template-rows: auto;
+    }
+
+    .offer__service .services__media {
+      aspect-ratio: auto;
+      min-height: 14rem;
+    }
+  }
+
+  /* Un solo servicio restante: tarjeta horizontal en pantallas anchas. */
+  @media (min-width: 48em) {
+    .services--solo li {
+      grid-template-columns: 2fr 3fr;
+      grid-template-rows: auto;
+    }
+
+    .services--solo .services__media {
+      aspect-ratio: auto;
+      min-height: 14rem;
+    }
+
+    .services--solo .services__body {
+      justify-content: center;
+    }
+
+    /* Sin empujar el botón al fondo: queda junto al texto, sin hueco en medio. */
+    .services--solo .services__action {
+      margin-top: var(--space-2);
+    }
+  }
+
   /* --- Servicios -------------------------------------------------------- */
 
   .services {
@@ -1113,6 +1236,19 @@ const categories = [
 
   .services h3 {
     font-size: var(--text-xl);
+    overflow-wrap: anywhere;
+  }
+
+  /* Pantallas angostas con texto ampliado: la columna puede encogerse (si no, una palabra larga
+     la ensancha y la tarjeta recorta el contenido) y el relleno interior baja un nivel. */
+  @media (max-width: 47.99em) {
+    .services li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .services__body {
+      padding: var(--space-4);
+    }
   }
 
   .services p {

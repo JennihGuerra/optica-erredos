@@ -202,7 +202,13 @@ button {
   transition:
     background-color var(--duration-fast) var(--easing),
     border-color var(--duration-fast) var(--easing),
-    color var(--duration-fast) var(--easing);
+    color var(--duration-fast) var(--easing),
+    transform var(--duration-fast) var(--easing);
+}
+
+/* Al presionar, el botón se hunde un poco (también da respuesta al tocar). */
+.btn:not(:disabled, [aria-disabled='true']):active {
+  transform: scale(0.97);
 }
 
 .btn--primary {

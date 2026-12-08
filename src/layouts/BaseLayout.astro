@@ -10,6 +10,7 @@ import '@fontsource/poppins/latin-700.css';
 import '../styles/tokens.css';
 import '../styles/global.css';
 import '../styles/card-hover.css';
+import '../styles/motion.css';
 
 import { ClientRouter } from 'astro:transitions';
 import Header from '../components/shell/Header.astro';
@@ -35,7 +36,7 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : nu
 ---
 
 <!doctype html>
-<html lang="es-CL">
+<html lang="es-CL" data-intro>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -91,6 +92,100 @@ const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : nu
           apply(e.newDocument, read());
         });
       })();
+    </script>
+
+    <script>
+      // Movimiento sutil (ver src/styles/motion.css): entrada del hero y aparición al bajar.
+      const REVEAL = [
+        '.section-header',
+        '.section > h2:not(.visually-hidden)',
+        '.section__lead',
+        '.benefits > li',
+        '.categories > li',
+        '.featured',
+        '.services > li',
+        '.promo',
+        '.offer > *',
+        '.audiences > li',
+        '.alternatives > li',
+        '.how .container > *',
+        '.contact__intro',
+        '.story__text',
+        '.story__photo',
+        '.work .container > *',
+        '.team__head',
+        '.team__grid > li',
+        '.tech__head',
+        '.tech__grid > li',
+        '.tech__subtitle',
+        '.tech__photos > li',
+        '.space__head',
+        '.space__gallery > *',
+        '.where > *',
+        '.location',
+        '.faq-layout',
+        '.repair',
+        '.b2b__inner',
+        '.catalog__help',
+      ].join(',');
+      // Nunca dentro de formularios, de la agenda ni del listado filtrable de productos.
+      const SKIP = 'form, .booking-band, .catalog__layout, .hero, .banner, [data-no-reveal]';
+
+      let observer: IntersectionObserver | undefined;
+
+      function initMotion() {
+        const root = document.documentElement;
+        window.setTimeout(() => root.removeAttribute('data-intro'), 1200);
+
+        observer?.disconnect();
+        observer = undefined;
+        if (!('IntersectionObserver' in window)) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        const all = new Set(
+          [...document.querySelectorAll<HTMLElement>(`main :is(${REVEAL})`)].filter(
+            (el) => !el.closest(SKIP),
+          ),
+        );
+        // Si un elemento contiene a otro de la lista, solo se anima el exterior.
+        const targets = [...all].filter((el) => {
+          for (let p = el.parentElement; p; p = p.parentElement) if (all.has(p)) return false;
+          return true;
+        });
+        const seen = new Map<Element, number>();
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              const el = entry.target as HTMLElement;
+              io.unobserve(el);
+              el.dataset.reveal = 'in';
+              el.addEventListener(
+                'animationend',
+                () => {
+                  delete el.dataset.reveal;
+                  el.style.removeProperty('--reveal-i');
+                },
+                { once: true },
+              );
+            }
+          },
+          { threshold: 0.1, rootMargin: '0px 0px -6% 0px' },
+        );
+        observer = io;
+        for (const el of targets) {
+          // Lo que ya se ve al cargar no se oculta (sin parpadeo).
+          if (el.getBoundingClientRect().top < window.innerHeight * 0.92) continue;
+          const parent = el.parentElement!;
+          const i = seen.get(parent) ?? 0;
+          seen.set(parent, i + 1);
+          el.style.setProperty('--reveal-i', String(Math.min(i, 4)));
+          el.dataset.reveal = 'pending';
+          io.observe(el);
+        }
+      }
+
+      document.addEventListener('astro:page-load', initMotion);
     </script>
 
     <ClientRouter />

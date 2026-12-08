@@ -76,6 +76,7 @@ const countLabel = (n: number) => `${n} ${n === 1 ? 'producto' : 'productos'}`;
   text="Explora nuestra selección de anteojos ópticos y de sol. Descubre diferentes estilos, formas y colores."
   image={bannerImage}
   imagePosition="center 65%"
+  compact
 />
 
 <div class="container catalog" data-catalog data-page-size={PAGE_SIZE}>
@@ -195,7 +196,6 @@ const countLabel = (n: number) => `${n} ${n === 1 ? 'producto' : 'productos'}`;
           aria-haspopup="dialog"
           aria-controls="catalog-filters"
         >
-          <Icon name="tune" />
           <span>Filtrar</span>
           <span class="catalog__badge" data-filter-count hidden></span>
         </button>
@@ -259,7 +259,6 @@ const countLabel = (n: number) => `${n} ${n === 1 ? 'producto' : 'productos'}`;
       <p>Escríbenos y te orientamos.</p>
     </div>
     <a class="btn btn--accent" href={whatsappUrl(whatsappMessages.catalogHelp)} target="_blank" rel="noopener">
-      <Icon name="chat" />
       <span>Consultar por WhatsApp<span class="visually-hidden"> (se abre en una pestaña nueva)</span></span>
     </a>
   </section>
@@ -620,6 +619,8 @@ const countLabel = (n: number) => `${n} ${n === 1 ? 'producto' : 'productos'}`;
     padding: 3px var(--gutter);
     overflow-x: auto;
     scrollbar-width: none;
+    /* Difumina el borde derecho: indica que hay más categorías al deslizar. */
+    mask-image: linear-gradient(to right, #000 calc(100% - 1.5rem), transparent);
   }
 
   .catalog__cats a {
@@ -658,12 +659,13 @@ const countLabel = (n: number) => `${n} ${n === 1 ? 'producto' : 'productos'}`;
   .catalog__toolbar {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-end;
+    align-items: center;
     justify-content: space-between;
     gap: var(--space-3);
   }
 
   .catalog__open-filters {
+    min-height: var(--touch-target);
     padding-inline: var(--space-4);
   }
 
@@ -679,14 +681,22 @@ const countLabel = (n: number) => `${n} ${n === 1 ? 'producto' : 'productos'}`;
     font-size: var(--text-xs);
   }
 
+  /* Etiqueta al lado del selector: los dos controles quedan en una misma fila y a la misma altura. */
   .sort {
-    display: grid;
-    gap: 0.125rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+    max-width: 100%;
     font-size: var(--text-sm);
     font-weight: var(--font-medium);
   }
 
   .sort select {
+    flex: 1 1 9rem;
+    min-width: 0;
+    max-width: 100%;
     min-height: var(--touch-target);
     padding: var(--space-2) var(--space-3);
     border: 1px solid var(--color-border-strong);
@@ -858,13 +868,16 @@ const countLabel = (n: number) => `${n} ${n === 1 ? 'producto' : 'productos'}`;
 
   .filters__foot {
     display: flex;
+    flex-wrap: wrap;
     gap: var(--space-3);
     padding: var(--space-3) var(--space-4) calc(var(--space-3) + var(--safe-bottom));
     border-top: 1px solid var(--color-border);
   }
 
+  /* Con texto ampliado en pantallas angostas, los dos botones bajan a dos filas en vez de salirse. */
   .filters__foot .btn {
-    flex: 1;
+    flex: 1 1 9rem;
+    min-width: 0;
     padding-inline: var(--space-3);
   }
 
@@ -991,6 +1004,7 @@ const countLabel = (n: number) => `${n} ${n === 1 ? 'producto' : 'productos'}`;
 
     .catalog__cats ul {
       padding-inline: 3px;
+      mask-image: none;
     }
   }
 

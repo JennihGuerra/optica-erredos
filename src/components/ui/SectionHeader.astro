@@ -36,6 +36,13 @@ const { id, title, description, link } = Astro.props;
     margin-bottom: var(--space-6);
   }
 
+  /* Escritorio: el enlace "Ver todos" se alinea con el título, no con el final de la bajada. */
+  @media (min-width: 48em) {
+    .section-header {
+      align-items: flex-start;
+    }
+  }
+
   h2 {
     max-width: 24ch;
   }

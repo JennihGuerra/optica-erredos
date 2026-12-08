@@ -1,0 +1,76 @@
+/* Movimiento sutil del sitio (08-12-2026).
+   Reglas: solo se animan opacidad y desplazamiento/escala (nunca el tamaño ni la posición en el
+   flujo), duraciones de 0,12 a 0,5 s, una sola vez por elemento y todo se desactiva con
+   «reducir movimiento». Si el JavaScript falla, el contenido se ve normal. */
+
+@keyframes motion-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 1. Aparición al bajar: el script marca los elementos que aún no se ven (data-reveal) y los
+   suelta al entrar en pantalla. `backwards` evita que la animación fije el transform al terminar
+   (el efecto hover de las tarjetas sigue funcionando). */
+[data-reveal='pending'] {
+  opacity: 0;
+}
+
+[data-reveal='in'] {
+  animation: motion-up 0.5s var(--easing) backwards;
+  animation-delay: calc(var(--reveal-i, 0) * 80ms);
+}
+
+/* 2. Entrada del hero: el atributo data-intro lo pone cada página y el script lo quita al
+   segundo, así el carrusel no repite la animación al cambiar de diapositiva. La foto no se anima. */
+html[data-intro] :is(.hero__content, .banner__content) > * {
+  animation: motion-up 0.5s var(--easing) backwards;
+}
+
+html[data-intro] :is(.hero__content, .banner__content) > :nth-child(2) {
+  animation-delay: 0.08s;
+}
+
+html[data-intro] :is(.hero__content, .banner__content) > :nth-child(3) {
+  animation-delay: 0.16s;
+}
+
+html[data-intro] :is(.hero__content, .banner__content) > :nth-child(4) {
+  animation-delay: 0.24s;
+}
+
+html[data-intro] :is(.hero__content, .banner__content) > :nth-child(n + 5) {
+  animation-delay: 0.32s;
+}
+
+/* 3. La foto de las tarjetas se acerca un poco al pasar el mouse: solo con puntero preciso y
+   desde 768 px (nunca al tocar). Las tarjetas ya suben 4 px (card-hover.css). */
+@media (hover: hover) and (pointer: fine) and (min-width: 48em) {
+  :is(.product-card, .services li, .categories a):not(#_) img {
+    transition: transform 0.35s var(--easing);
+  }
+
+  :is(.product-card, .services li, .categories a):not(#_):hover img {
+    transform: scale(1.05);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal='pending'] {
+    opacity: 1;
+  }
+
+  [data-reveal='in'],
+  html[data-intro] :is(.hero__content, .banner__content) > * {
+    animation: none;
+  }
+
+  :is(.product-card, .services li, .categories a):not(#_):hover img {
+    transform: none;
+  }
+}

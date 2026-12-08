@@ -29,8 +29,6 @@ const detailHref = `/productos/${product.slug}`;
   </div>
 
   <div class="product-card__body">
-    <ColorSwatches product={product} />
-
     <p class="product-card__type">{productTypeLabels[product.type]}</p>
     <Heading class="product-card__name">
       <a href={detailHref} data-card-link data-base={detailHref}>{product.name}</a>
@@ -38,9 +36,11 @@ const detailHref = `/productos/${product.slug}`;
     {product.brand && <p class="product-card__brand">{product.brand}</p>}
     <p class="product-card__price">{productPriceLabel(product)}</p>
 
+    <ColorSwatches product={product} />
+
     <div class="product-card__actions">
       <a
-        class="btn btn--primary product-card__btn"
+        class="btn btn--primary product-card__btn product-card__btn--detail"
         href={detailHref}
         data-card-link
         data-base={detailHref}
@@ -54,7 +54,6 @@ const detailHref = `/productos/${product.slug}`;
         rel="noopener"
         data-card-cta
       >
-        <Icon name="chat" />
         <span>
           Consultar
           <span class="visually-hidden"> por WhatsApp: {product.name} (se abre en una pestaña nueva)</span>
@@ -185,18 +184,18 @@ const detailHref = `/productos/${product.slug}`;
     text-decoration: underline;
   }
 
-  /* Toda la fotografía lleva al detalle sin duplicar el enlace para lectores de pantalla. */
+  /* Toda la tarjeta lleva al detalle (un solo enlace para lectores de pantalla).
+     Las muestras de color y el botón de consulta quedan por encima y siguen siendo tocables. */
   .product-card__name a::after {
     content: '';
     position: absolute;
-    inset: 0 0 auto;
-    aspect-ratio: 1 / 1;
+    inset: 0;
   }
 
-  @media (min-width: 48em) {
-    .product-card__name a::after {
-      aspect-ratio: 4 / 3;
-    }
+  .product-card :global(.swatches),
+  .product-card__actions {
+    position: relative;
+    z-index: 1;
   }
 
   .product-card__brand {
@@ -205,17 +204,25 @@ const detailHref = `/productos/${product.slug}`;
   }
 
   .product-card__price {
-    margin-block: var(--space-1) var(--space-3);
+    margin-block: var(--space-1) var(--space-1);
     font-weight: var(--font-semibold);
   }
 
-  /* Dos botones lado a lado cuando caben; si la tarjeta es angosta (2 columnas en móvil, texto
-     ampliado) se apilan en vez de apretarse. */
+  /* "Ver producto" y "Consultar" en todos los dispositivos: apilados a todo el ancho en móvil
+     y lado a lado cuando la tarjeta es lo bastante ancha (si no caben, bajan a otra línea). */
   .product-card__actions {
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
     gap: var(--space-2);
     margin-top: auto;
+    padding-top: var(--space-2);
+  }
+
+  @media (min-width: 48em) {
+    .product-card__actions {
+      flex-direction: row;
+      flex-wrap: wrap;
+    }
   }
 
   .product-card__btn {

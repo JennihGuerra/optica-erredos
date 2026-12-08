@@ -1,7 +1,7 @@
 ---
 /**
  * SERVICIOS — página orientada a la reserva de atención visual.
- * Jerarquía: 1) atención visual (protagonista) → 2) agenda online en tres pasos →
+ * Jerarquía: 1) hero → 2) bloque único de atención visual + agenda online (05-12-2026) →
  * 3) reparación y ajuste (secundario, por WhatsApp) → preguntas frecuentes → ubicación.
  */
 import type { ImageMetadata } from 'astro';
@@ -10,11 +10,10 @@ import Icon from '../components/ui/Icon.astro';
 import PageBanner from '../components/ui/PageBanner.astro';
 import { Image } from 'astro:assets';
 import heroServicios from '../assets/hero-atencion-visual.jpg';
-import fotoAtencionVisual from '../assets/servicio-atencion-visual.jpg';
 import fotoReparacion from '../assets/servicio-reparacion.jpg';
 import LocationBlock from '../components/ui/LocationBlock.astro';
+import SectionHeader from '../components/ui/SectionHeader.astro';
 import Faq from '../components/ui/Faq.astro';
-import ServicePrice from '../components/ui/ServicePrice.astro';
 import AppointmentForm from '../components/forms/AppointmentForm.astro';
 import { site } from '../config/site';
 import { services, servicesFaq } from '../data/services';
@@ -26,7 +25,6 @@ const newTab = ' (se abre en una pestaña nueva)';
 
 /* Fotos PROVISIONALES de banco: reemplazar por fotografías reales de Óptica Erredos. */
 const photos: Record<string, { src: ImageMetadata; alt: string; position: string }> = {
-  'atencion-visual': { src: fotoAtencionVisual, alt: 'Persona probándose lentes de prueba durante una evaluación visual', position: 'center 30%' },
   'reparacion-y-ajuste': { src: fotoReparacion, alt: 'Manos ajustando unos anteojos con un destornillador sobre un mesón con herramientas', position: 'center 55%' },
 };
 ---
@@ -45,48 +43,18 @@ const photos: Record<string, { src: ImageMetadata; alt: string; position: string
     {visualCare.pricing && <p class="banner-fine">{visualCare.pricing.fine}</p>}
     <div class="banner-actions">
       <a class="btn btn--primary" href="#agendar-hora">
-        <Icon name="event_available" />
         <span>Agenda tu hora</span>
       </a>
     </div>
   </PageBanner>
 
-  <!-- B. Atención visual (protagonista) -->
-  <section class="container section" id="solicitar-atencion" aria-labelledby="atencion-title">
-    <article class="care" id="atencion-visual">
-      <div class="care__media">
-        <Image
-          class="care__photo"
-          src={photos['atencion-visual'].src}
-          alt={photos['atencion-visual'].alt}
-          widths={[480, 720, 1000]}
-          sizes="(min-width: 64em) 560px, 100vw"
-          style={`object-position: ${photos['atencion-visual'].position}`}
-        />
-      </div>
-      <div class="care__body">
-        <h2 id="atencion-title">{visualCare.name}</h2>
-        <p class="care__lead">{visualCare.description}</p>
-        {visualCare.pricing && <ServicePrice {...visualCare.pricing} />}
-        <p class="care__notice">
-          <Icon name="info" />
-          <span>{visualCare.notice}</span>
-        </p>
-        <a class="btn btn--primary care__cta" href="#agendar-hora">
-          <Icon name="event_available" />
-          <span>Agenda tu hora</span>
-        </a>
-      </div>
-    </article>
-  </section>
-
-  <!-- C. Agenda online -->
+  <!-- B. Atención visual + agenda online (un solo bloque, justo bajo el hero) -->
   <section class="booking-band" id="agendar-hora" aria-labelledby="booking-title">
     <div class="container booking">
       <div class="booking__intro">
         <p class="eyebrow">Agenda online</p>
         <h2 id="booking-title">Agenda tu atención visual</h2>
-        <p class="booking__lead">Elige el día y horario que más te acomode y solicita tu atención online.</p>
+        <p class="booking__lead">{visualCare.description} Elige el día y horario que más te acomode.</p>
         <ul role="list" class="booking__notes">
           {visualCare.pricing && (
             <li class="booking__note--price">
@@ -97,16 +65,13 @@ const photos: Record<string, { src: ImageMetadata; alt: string; position: string
               </span>
             </li>
           )}
-          <li class="booking__note--strong">
-            <Icon name="info" />
-            <span><strong>{site.appointments.ageNotice}</strong></span>
-          </li>
         </ul>
         <ol role="list" class="booking__steps" aria-label="Cómo pedir tu hora">
           <li><span class="booking__step-n" aria-hidden="true">1</span><span>Elige la fecha y la hora.</span></li>
           <li><span class="booking__step-n" aria-hidden="true">2</span><span>Completa tus datos.</span></li>
           <li><span class="booking__step-n" aria-hidden="true">3</span><span>¡Listo! Tu hora queda agendada.</span></li>
         </ol>
+        <p class="booking__fine">{visualCare.notice} {site.appointments.ageNotice}</p>
       </div>
       <div class="booking__form">
         <AppointmentForm />
@@ -114,8 +79,13 @@ const photos: Record<string, { src: ImageMetadata; alt: string; position: string
     </div>
   </section>
 
-  <!-- D. Reparación y ajuste (secundario) -->
-  <section class="container section" aria-labelledby="repair-title">
+  <!-- C. Reparación y ajuste (secundario) -->
+  <section class="container section" aria-labelledby="otros-servicios-title">
+    <SectionHeader
+      id="otros-servicios-title"
+      title="Otros servicios"
+      description="Además de la atención visual, te ayudamos con el ajuste y la reparación de tus anteojos."
+    />
     <article class="repair" id="reparacion-y-ajuste">
       <div class="repair__media">
         <Image
@@ -128,25 +98,23 @@ const photos: Record<string, { src: ImageMetadata; alt: string; position: string
         />
       </div>
       <div class="repair__body">
-        <h2 id="repair-title">{repair.name}</h2>
+        <h3 id="repair-title">{repair.name}</h3>
         <p>{repair.description}</p>
         <p class="repair__note">{repair.examples?.note}</p>
         <a class="btn btn--outline" href={whatsappUrl(repair.whatsappMessage)} target="_blank" rel="noopener">
-          <Icon name="chat" />
           <span>{repair.cta}<span class="visually-hidden"> por WhatsApp{newTab}</span></span>
         </a>
       </div>
     </article>
   </section>
 
-  <!-- E. Preguntas frecuentes -->
+  <!-- D. Preguntas frecuentes -->
   <section class="container section" aria-labelledby="faq-title">
     <div class="faq-layout">
       <div class="faq-intro">
         <h2 id="faq-title">Preguntas frecuentes</h2>
         <p>¿Tienes otra duda? Escríbenos y te orientamos.</p>
         <a class="btn btn--outline" href={whatsappUrl()} target="_blank" rel="noopener">
-          <Icon name="chat" />
           <span>Escribir por WhatsApp<span class="visually-hidden">{newTab}</span></span>
         </a>
       </div>
@@ -203,84 +171,10 @@ const photos: Record<string, { src: ImageMetadata; alt: string; position: string
     margin-top: var(--space-3);
   }
 
-  /* --- Atención visual (protagonista) ------------------------------------ */
-
-  .care {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    overflow: hidden;
-    border-radius: var(--radius-lg);
-    background: var(--color-primary-tint);
-    scroll-margin-top: calc(var(--header-h) + var(--space-4));
-  }
-
-  .care__media {
-    position: relative;
-    aspect-ratio: 4 / 3;
-  }
-
-  .care :global(.care__photo) {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .care__body {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    align-items: flex-start;
-    padding: var(--space-5);
-  }
-
-  .care__lead {
-    max-width: 52ch;
-    font-size: var(--text-lg);
-  }
-
-  .care__notice {
-    display: flex;
-    gap: var(--space-2);
-    align-items: flex-start;
-    color: var(--color-text-muted);
-    font-size: var(--text-sm);
-  }
-
-  .care__notice :global(.icon) {
-    flex: none;
-    width: 1.25rem;
-    height: 1.25rem;
-    color: var(--color-primary);
-  }
-
-  @media (max-width: 29.99em) {
-    .care__cta {
-      width: 100%;
-    }
-  }
-
-  @media (min-width: 64em) {
-    .care {
-      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-    }
-
-    .care__media {
-      aspect-ratio: auto;
-      min-height: 26rem;
-    }
-
-    .care__body {
-      justify-content: center;
-      padding: var(--space-7);
-    }
-  }
-
   /* --- Agenda ------------------------------------------------------------ */
 
   /* Banda azul a ancho completo: es la acción más importante de la página. */
   .booking-band {
-    margin-top: var(--section-gap);
     padding-block: calc(var(--section-gap) - 0.5rem);
     background: var(--color-primary);
     color: var(--color-on-primary);
@@ -324,13 +218,6 @@ const photos: Record<string, { src: ImageMetadata; alt: string; position: string
     background: rgb(255 255 255 / 0.1);
   }
 
-  /* Aviso de edad: tarjeta blanca para que destaque sobre el azul. */
-  .booking__notes li.booking__note--strong {
-    border-color: var(--color-bg);
-    background: var(--color-bg);
-    color: var(--color-text);
-  }
-
   /* Valor de la atención: tarjeta coral, dato importante junto a la agenda. */
   .booking__notes li.booking__note--price {
     border-color: var(--color-accent);
@@ -346,10 +233,6 @@ const photos: Record<string, { src: ImageMetadata; alt: string; position: string
     flex: none;
     margin-top: 0.125rem;
     color: var(--color-accent);
-  }
-
-  .booking__notes li.booking__note--strong :global(.icon) {
-    color: var(--color-primary);
   }
 
   .booking__notes strong {
@@ -384,6 +267,15 @@ const photos: Record<string, { src: ImageMetadata; alt: string; position: string
     font-weight: 700;
   }
 
+  /* Aviso de edad: letra chica, sin tarjeta, para no competir con la agenda. */
+  .booking__fine {
+    max-width: 40ch;
+    margin-top: var(--space-5);
+    color: rgb(255 255 255 / 0.85);
+    font-size: var(--text-sm);
+    line-height: 1.5;
+  }
+
   .booking__form {
     padding: var(--space-4);
     border-radius: var(--radius-lg);
@@ -392,9 +284,40 @@ const photos: Record<string, { src: ImageMetadata; alt: string; position: string
     box-shadow: var(--shadow-md);
   }
 
+  /* Móvil y tablet: primero el título, el valor y el calendario; los pasos y la letra chica van
+     después de la agenda, para que no haya que bajar mucho antes de elegir la hora. */
+  @media (max-width: 63.99em) {
+    .booking__intro {
+      display: contents;
+    }
+
+    .booking__notes,
+    .booking__steps,
+    .booking__fine {
+      margin-top: 0;
+    }
+
+    .booking__form {
+      order: 1;
+    }
+
+    .booking__steps {
+      order: 2;
+    }
+
+    .booking__fine {
+      order: 3;
+      margin-top: calc(var(--space-2) * -1);
+    }
+  }
+
   @media (min-width: 48em) {
     .booking__form {
       padding: var(--space-6);
+    }
+
+    .booking__intro h2 {
+      font-size: var(--text-3xl);
     }
   }
 
@@ -403,10 +326,16 @@ const photos: Record<string, { src: ImageMetadata; alt: string; position: string
       padding-block: var(--space-8);
     }
 
+    /* La agenda es la protagonista: contenedor más ancho y columna del formulario mayor. */
     .booking {
-      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
-      gap: var(--space-7);
+      max-width: calc(1360px + var(--gutter) * 2);
+      grid-template-columns: minmax(0, 0.62fr) minmax(0, 1.5fr);
+      gap: var(--space-6);
       align-items: start;
+    }
+
+    .booking__form {
+      padding: var(--space-7);
     }
   }
 
@@ -442,7 +371,7 @@ const photos: Record<string, { src: ImageMetadata; alt: string; position: string
     padding: var(--space-5);
   }
 
-  .repair__body h2 {
+  .repair__body h3 {
     font-size: var(--text-xl);
   }
 

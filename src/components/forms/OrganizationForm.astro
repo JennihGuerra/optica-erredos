@@ -63,17 +63,18 @@ const isDemo = !site.formEndpoint && !site.prototypeMode;
     </div>
 
     <div class="field">
-      <label class="field__label" for="org-organizacion">Empresa u organización</label>
+      <label class="field__label" for="org-telefono">Número de teléfono</label>
       <input
         class="field__control"
-        id="org-organizacion"
-        placeholder="Ej.: Sindicato de Trabajadores"
-        name="organizacion"
-        type="text"
-        autocomplete="organization"
+        id="org-telefono"
+        placeholder="Ej.: 9 1234 5678"
+        name="telefono"
+        type="tel"
+        autocomplete="tel"
+        inputmode="tel"
         required
-        data-wa-label="Organización"
-        data-error="Escribe el nombre de tu empresa u organización."
+        data-wa-label="Teléfono"
+        data-error="Escribe un teléfono de contacto con al menos 8 dígitos."
       />
     </div>
 
@@ -94,35 +95,32 @@ const isDemo = !site.formEndpoint && !site.prototypeMode;
     </div>
 
     <div class="field">
-      <label class="field__label" for="org-correo2">Confirma tu correo electrónico</label>
-      <input
+      <label class="field__label" for="org-tipo">Tipo de solicitud</label>
+      <select
         class="field__control"
-        id="org-correo2"
-        name="correo_confirmacion"
-        type="email"
-        autocomplete="off"
-        inputmode="email"
-        placeholder="Ej.: maria.gonzalez@empresa.cl"
+        id="org-tipo"
+        name="tipo"
         required
-        data-rule="match"
-        data-match="#org-correo"
-        data-error="Los correos no coinciden. Escríbelo igual que el de arriba."
-      />
+        data-wa-label="Tipo de solicitud"
+        data-error="Elige qué tipo de solicitud quieres hacer."
+      >
+        <option value="" selected disabled hidden>Elige una opción</option>
+        {requestTypes.map((type) => <option value={type.value}>{type.label}</option>)}
+      </select>
     </div>
 
     <div class="field">
-      <label class="field__label" for="org-telefono">Número de teléfono</label>
+      <label class="field__label" for="org-organizacion">
+        Empresa u organización <span class="field__optional">(opcional)</span>
+      </label>
       <input
         class="field__control"
-        id="org-telefono"
-        placeholder="Ej.: 9 1234 5678"
-        name="telefono"
-        type="tel"
-        autocomplete="tel"
-        inputmode="tel"
-        required
-        data-wa-label="Teléfono"
-        data-error="Escribe un teléfono de contacto con al menos 8 dígitos."
+        id="org-organizacion"
+        placeholder="Ej.: Sindicato de Trabajadores"
+        name="organizacion"
+        type="text"
+        autocomplete="organization"
+        data-wa-label="Organización"
       />
     </div>
 
@@ -139,38 +137,6 @@ const isDemo = !site.formEndpoint && !site.prototypeMode;
         autocomplete="organization-title"
         data-wa-label="Cargo"
       />
-    </div>
-
-    <div class="field">
-      <label class="field__label" for="org-participantes">
-        Cantidad de participantes <span class="field__optional">(aprox.)</span>
-      </label>
-      <input
-        class="field__control"
-        id="org-participantes"
-        placeholder="Ej.: 40"
-        name="participantes"
-        type="number"
-        inputmode="numeric"
-        min="1"
-        data-wa-label="Participantes (aprox.)"
-        data-error="Escribe un número mayor que cero o deja el campo vacío."
-      />
-    </div>
-
-    <div class="field">
-      <label class="field__label" for="org-tipo">Tipo de solicitud</label>
-      <select
-        class="field__control"
-        id="org-tipo"
-        name="tipo"
-        required
-        data-wa-label="Tipo de solicitud"
-        data-error="Elige qué tipo de solicitud quieres hacer."
-      >
-        <option value="">Elige una opción</option>
-        {requestTypes.map((type) => <option value={type.value}>{type.label}</option>)}
-      </select>
     </div>
 
     <div class="field form__wide">

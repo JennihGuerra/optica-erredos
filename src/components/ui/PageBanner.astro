@@ -10,16 +10,17 @@ import type { ImageMetadata } from 'astro';
 interface Props {
   title: string;
   text?: string;
-  kicker?: string;
   image: ImageMetadata;
   /** Encuadre de la foto (object-position). */
   imagePosition?: string;
+  /** Móvil: foto baja y sin bajada, para que el contenido de la página quede a la vista. */
+  compact?: boolean;
 }
 
-const { title, text, kicker, image, imagePosition = 'center 50%' } = Astro.props;
+const { title, text, image, imagePosition = 'center 50%', compact = false } = Astro.props;
 ---
 
-<section class="banner" aria-labelledby="banner-title">
+<section class:list={['banner', { 'banner--compact': compact }]} aria-labelledby="banner-title">
   <Image
     class="banner__bg"
     src={image}
@@ -32,7 +33,6 @@ const { title, text, kicker, image, imagePosition = 'center 50%' } = Astro.props
   />
   <div class="container banner__inner">
     <div class="banner__content">
-      {kicker && <p class="banner__kicker">{kicker}</p>}
       <h1 id="banner-title" class="banner__title">{title}</h1>
       {text && <p class="banner__text">{text}</p>}
       <slot />
@@ -77,12 +77,6 @@ const { title, text, kicker, image, imagePosition = 'center 50%' } = Astro.props
     padding-bottom: var(--space-4);
   }
 
-  .banner__kicker {
-    margin-bottom: var(--space-2);
-    color: var(--color-primary);
-    font-weight: var(--font-semibold);
-  }
-
   .banner__title {
     font-size: min(var(--text-3xl), 9.5vw);
     font-weight: var(--font-bold);
@@ -94,7 +88,20 @@ const { title, text, kicker, image, imagePosition = 'center 50%' } = Astro.props
     font-size: var(--text-lg);
   }
 
+  /* Compacto (solo móvil): foto baja, la bajada se oculta y el título queda como único texto. */
+  .banner--compact {
+    --banner-img-h: 7.5rem;
+  }
+
+  .banner--compact .banner__text {
+    display: none;
+  }
+
   @media (min-width: 48em) {
+    .banner--compact .banner__text {
+      display: block;
+    }
+
     .banner {
       /* Hasta dónde llega el texto: margen izquierdo del contenedor + ancho del bloque. */
       --banner-text-end: calc(max(var(--gutter), (100% - var(--container-max)) / 2) + 32rem);

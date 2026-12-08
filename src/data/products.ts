@@ -105,6 +105,9 @@ const demoNames = [
   'Brisa', 'Niebla', 'Roca', 'Sendero', 'Puerto', 'Alba', 'Cumbre', 'Rada',
   'Estero', 'Duna', 'Canal', 'Ribera', 'Aurora', 'Litoral', 'Nevado', 'Caleta',
 ];
+/** Total de modelos de anteojos de demostración (acordado con el cliente: 50 productos con los 5 accesorios).
+    Los nombres se repiten con otro número y código mientras no llegue el catálogo real. */
+const DEMO_GLASSES_COUNT = 45;
 const demoBrands = ['Marca A', 'Marca B', 'Marca C', 'Marca D'];
 const demoStyles = ['Clásico', 'Moderno', 'Minimalista', 'Elegante', 'Deportivo'];
 const demoPrices = [24990, 29990, 34990, 39990, 44990, 49990, 59990, 69990, 79990, 89990];
@@ -130,7 +133,8 @@ function demoProduct(n: number): Product {
   // Una foto por modelo (todas sus variantes de color comparten la foto de referencia).
   const typeIndex = Array.from({ length: n }, (_, i) => i + 1).filter((k) => (k % 5 < 3 ? 'opticos' : 'sol') === type).length - 1;
   const photo = stockPhotos[type][typeIndex % stockPhotos[type].length];
-  const name = `${demoNames[n - 1]} ${id}`;
+  const baseName = demoNames[(n - 1) % demoNames.length];
+  const name = `${baseName} ${id}`;
   const shape = frameShapes[(n * 5 + Math.floor(n / 2)) % frameShapes.length];
   const style = demoStyles[(n * 2 + Math.floor(n / 5)) % demoStyles.length];
   const variantCount = 1 + (n % 4); // entre 1 y 4 colores
@@ -140,7 +144,7 @@ function demoProduct(n: number): Product {
   });
   return {
     id: `demo-${id}`,
-    slug: `${demoNames[n - 1].toLowerCase()}-${id}`,
+    slug: `${baseName.toLowerCase()}-${id}`,
     name,
     code: `DEMO-${id}`,
     brand: demoBrands[(n * 3) % demoBrands.length],
@@ -196,7 +200,7 @@ function demoAccessory(n: number): Product {
 }
 
 export const products: Product[] = [
-  ...Array.from({ length: demoNames.length }, (_, i) => demoProduct(i + 1)),
+  ...Array.from({ length: DEMO_GLASSES_COUNT }, (_, i) => demoProduct(i + 1)),
   ...Array.from({ length: demoAccessories.length }, (_, i) => demoAccessory(i + 1)),
 ];
 

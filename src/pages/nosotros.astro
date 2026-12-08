@@ -89,7 +89,6 @@ const newTab = ' (se abre en una pestaña nueva)';
     />
     <div class="container hero__inner">
       <div class="hero__content">
-        <p class="hero__kicker">Quiénes somos</p>
         <h1 id="hero-title" class="hero__title">Cuidamos tu visión y acompañamos tu bienestar</h1>
         <p class="hero__text">
           Una óptica en Puerto Montt que acerca soluciones visuales con productos y atención cercana.
@@ -235,7 +234,6 @@ const newTab = ' (se abre en una pestaña nueva)';
         </p>
       </div>
       <a class="btn btn--outline" href={site.mapsUrl} target="_blank" rel="noopener">
-        <Icon name="directions" />
         <span>Cómo llegar<span class="visually-hidden"> a Óptica Erredos en Google Maps{newTab}</span></span>
       </a>
     </div>
@@ -286,11 +284,9 @@ const newTab = ' (se abre en una pestaña nueva)';
       </ul>
       <div class="where__actions">
         <a class="btn btn--primary" href={site.mapsUrl} target="_blank" rel="noopener">
-          <Icon name="map" />
           <span>Ver ubicación<span class="visually-hidden"> en Google Maps{newTab}</span></span>
         </a>
         <a class="btn btn--outline" href={whatsappUrl(contextMessage(Astro.url.pathname))} target="_blank" rel="noopener">
-          <Icon name="chat" />
           <span>Contactar por WhatsApp<span class="visually-hidden">{newTab}</span></span>
         </a>
       </div>
@@ -369,12 +365,6 @@ const newTab = ' (se abre en una pestaña nueva)';
     grid-template-columns: minmax(0, 1fr);
     margin-top: -1.75rem;
     padding-bottom: var(--space-5);
-  }
-
-  .hero__kicker {
-    margin-bottom: var(--space-2);
-    color: var(--color-primary);
-    font-weight: var(--font-semibold);
   }
 
   .hero__title {

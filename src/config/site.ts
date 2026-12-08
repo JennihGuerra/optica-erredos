@@ -16,6 +16,16 @@ export const site = {
   phone: '65 2 123 456',
   phoneHref: '+56652123456',
 
+  /**
+   * PENDIENTE: perfiles de redes sociales del negocio. Mientras no existan, los iconos del footer
+   * apuntan a la página principal de cada red (PROVISIONAL): reemplazar por el enlace real del perfil.
+   * Dejar un valor vacío ('') oculta ese icono.
+   */
+  social: {
+    instagram: 'https://www.instagram.com/',
+    facebook: 'https://www.facebook.com/',
+  },
+
   /** Mapa incrustado de Google Maps para la dirección del local (no requiere clave). */
   mapsEmbedUrl:
     'https://www.google.com/maps?q=' +
@@ -68,6 +78,12 @@ export const site = {
     ],
     /** Bloques del sábado. PENDIENTE de confirmar: se asumió el horario del local. */
     saturday: [['10:00', '13:00']],
+    /**
+     * Feriados en que no se atiende (AAAA-MM-DD). Los domingos ya están excluidos.
+     * PENDIENTE: actualizar cada año con el calendario oficial de feriados de Chile y confirmar
+     * con el negocio si cierra otros días (feriados regionales, vacaciones, etc.).
+     */
+    holidays: ['2026-12-08', '2026-12-25', '2027-01-01'],
     /** Rangos de edad del paciente. */
     ageRanges: ['11 a 18 años', '19 a 25 años', '26 a 35 años', '36 a 45 años', '46 años o más'],
     ageNotice:
@@ -89,7 +105,4 @@ export const site = {
    * DEMOSTRACIÓN: validan los datos, pero no envían nada y lo informan claramente a la persona.
    */
   formEndpoint: '',
-
-  /** PENDIENTE: redes sociales confirmadas. Vacío = no se muestran. */
-  social: [] as { label: string; href: string }[],
 } as const;
